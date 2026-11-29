@@ -7,6 +7,7 @@ import {
     type WorkspaceLeaf,
     type ViewStateResult,
     type CachedMetadata,
+    type MenuItem,
 } from "obsidian";
 import type CodeEmbed from "./main";
 import { supportsTarget } from "./settings";
@@ -34,14 +35,51 @@ function references(
         (path) => plugin.app.vault.getAbstractFileByPath(path) !== null,
     );
 }
+const menuSection = "embed-code";
+
+// Obsidian이 만든 작업 콜백을 그대로 유지하고 파일 작업의 표시 섹션만 지정합니다.
+class SourceMenu extends Menu {
+    addItem(callback: (item: MenuItem) => unknown): this {
+        return super.addItem((item) => {
+            let icon: string | null = null;
+            const setIcon = item.setIcon;
+            item.setIcon = function (value) {
+                icon = value?.replace(/^lucide-/, "") ?? null;
+                return setIcon.call(this, value);
+            };
+            try {
+                callback(item);
+            } finally {
+                item.setIcon = setIcon;
+            }
+            // Obsidian 기본 파일 메뉴의 이름 변경·폴더 이동 아이콘입니다.
+            if (
+                icon === "pencil" ||
+                icon === "edit-3" ||
+                icon === "folder-tree"
+            )
+                item.setSection(menuSection);
+        });
+    }
+}
+
 export function registerReferences(plugin: CodeEmbed) {
     const { workspace, metadataCache } = plugin.app;
     plugin.registerView(type, (leaf) => new ReferencePanel(leaf, plugin));
+    const labeled = new WeakSet<Menu>();
     const add = (menu: Menu, path: string) => {
-        if (!supportsTarget(path, plugin.settings)) return;
+        if (!supportsTarget(path, plugin.settings) || labeled.has(menu)) return;
+        labeled.add(menu);
         menu.addItem((item) =>
             item
-                .setTitle("이 파일을 참조하는 문서 보기")
+                .setTitle("Embed Code")
+                .setIsLabel(true)
+                .setSection(menuSection),
+        );
+        menu.addItem((item) =>
+            item
+                .setSection(menuSection)
+                .setTitle("참조 문서 보기")
                 .setIcon("links-coming-in")
                 .onClick(async () => {
                     const leaf =
@@ -90,7 +128,8 @@ export function registerReferences(plugin: CodeEmbed) {
             if (!embed?.dataset.sourcePath) return;
             event.preventDefault();
             event.stopPropagation();
-            const menu = new Menu();
+            const menu = new SourceMenu();
+            add(menu, embed.dataset.sourcePath);
             const file = plugin.app.vault.getAbstractFileByPath(
                 embed.dataset.sourcePath,
             );
@@ -103,7 +142,18 @@ export function registerReferences(plugin: CodeEmbed) {
                         undefined,
                 );
             } else {
-                add(menu, embed.dataset.sourcePath);
+                menu.addItem((item) =>
+                    item
+                        .setTitle("이름 변경…")
+                        .setSection(menuSection)
+                        .setDisabled(true),
+                );
+                menu.addItem((item) =>
+                    item
+                        .setTitle("다른 폴더로 이동…")
+                        .setSection(menuSection)
+                        .setDisabled(true),
+                );
             }
             menu.showAtMouseEvent(event);
         },
