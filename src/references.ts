@@ -1,6 +1,6 @@
 import type { CachedMetadata, Reference } from "obsidian";
 import { isMap, isScalar, isSeq, LineCounter, parseDocument } from "yaml";
-import { parseEmbedTarget, resolveVaultPath } from "./core";
+import { parseEmbedTarget, resolveSourcePath } from "./core";
 
 export interface SourceReference {
     path: string;
@@ -20,6 +20,7 @@ export function noteReferences(
     resolveLink: (path: string, note: string) => string | undefined,
     isCodeEmbed: (link: string) => boolean,
     target?: string,
+    exists: (path: string) => boolean = () => true,
 ): SourceReference[] {
     const results: SourceReference[] = [];
     function add(
@@ -33,7 +34,12 @@ export function noteReferences(
         if (kind === "임베드" && isCodeEmbed(ref.link)) {
             try {
                 const parsed = parseEmbedTarget(ref.link);
-                path = resolveVaultPath(parsed.path, note);
+                path = resolveSourcePath(
+                    parsed.path,
+                    note,
+                    exists,
+                    resolveLink,
+                );
                 if (parsed.range) range = ref.link.split("|")[0].split("#")[1];
             } catch {
                 return;

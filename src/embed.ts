@@ -5,7 +5,7 @@ import {
     type MarkdownPostProcessorContext,
 } from "obsidian";
 import type CodeEmbed from "./main";
-import { parseEmbedTarget, resolveVaultPath } from "./core";
+import { parseEmbedTarget, resolveSourcePath } from "./core";
 import { supportsTarget } from "./settings";
 import { renderCodeSnippet } from "./renderer";
 
@@ -156,7 +156,17 @@ export class Embed extends MarkdownRenderChild {
         container.textContent = "코드 불러오는 중…";
         try {
             const target = parseEmbedTarget(this.embedTarget);
-            const sourcePath = resolveVaultPath(target.path, this.notePath);
+            const sourcePath = resolveSourcePath(
+                target.path,
+                this.notePath,
+                (path) =>
+                    this.plugin.app.vault.getAbstractFileByPath(path) !== null,
+                (path, note) =>
+                    this.plugin.app.metadataCache.getFirstLinkpathDest(
+                        path,
+                        note,
+                    )?.path,
+            );
             this.path = sourcePath;
             container.dataset.sourcePath = sourcePath;
             const snippet = await this.plugin.sourceReader.read(

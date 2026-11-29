@@ -31,6 +31,7 @@ function references(
         (link) =>
             plugin.settings.enabled && supportsTarget(link, plugin.settings),
         target,
+        (path) => plugin.app.vault.getAbstractFileByPath(path) !== null,
     );
 }
 export function registerReferences(plugin: CodeEmbed) {
@@ -90,7 +91,20 @@ export function registerReferences(plugin: CodeEmbed) {
             event.preventDefault();
             event.stopPropagation();
             const menu = new Menu();
-            add(menu, embed.dataset.sourcePath);
+            const file = plugin.app.vault.getAbstractFileByPath(
+                embed.dataset.sourcePath,
+            );
+            if (file instanceof TFile) {
+                workspace.handleLinkContextMenu(
+                    menu,
+                    "/" + file.path,
+                    "",
+                    workspace.getMostRecentLeaf(workspace.rootSplit) ??
+                        undefined,
+                );
+            } else {
+                add(menu, embed.dataset.sourcePath);
+            }
             menu.showAtMouseEvent(event);
         },
         true,

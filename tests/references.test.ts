@@ -47,3 +47,25 @@ test("일반 링크·속성은 Obsidian의 대상, 코드 임베드는 렌더러
     );
     assert.throws(() => attachContext(rows, "changed", cache));
 });
+
+test("자동 갱신된 축약 임베드는 렌더러와 같은 파일로 집계한다", () => {
+    const cache = {
+        embeds: [
+            {
+                original: "![[renamed.ts#L1..2]]",
+                link: "renamed.ts#L1..2",
+                position: { start: { line: 0, offset: 0 } },
+            },
+        ],
+    } as unknown as CachedMetadata;
+    const rows = noteReferences(
+        cache,
+        "notes/n.md",
+        () => "sources/renamed.ts",
+        () => true,
+        "sources/renamed.ts",
+        () => false,
+    );
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].range, "L1..2");
+});
