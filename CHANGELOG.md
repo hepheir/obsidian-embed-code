@@ -1,3 +1,15 @@
+## [1.2.0](https://github.com/hepheir/obsidian-embed-code/compare/1.1.0...1.2.0) (2026-11-29)
+
+### Features
+
+- 소스 파일 참조 사이드바 추가 ([8b39380](https://github.com/hepheir/obsidian-embed-code/commit/8b3938090b53b598211f42929bb0aa81c51be269))
+- 원본 파일 작업을 Embed Code 메뉴로 그룹화 ([f0693de](https://github.com/hepheir/obsidian-embed-code/commit/f0693deea434624cf9d01e49b18409e53b136ee6))
+- 임베드에서 원본 파일 관리 메뉴 제공 ([509df80](https://github.com/hepheir/obsidian-embed-code/commit/509df8085c45cfd32c122d74c7b86d8a404341e8))
+
+### Bug Fixes
+
+- 참조 위치로 이동할 때 보기 모드 유지 ([7c64895](https://github.com/hepheir/obsidian-embed-code/commit/7c64895337d90a5c17e1f4a6b458182c2af06533))
+
 ## [1.1.0](https://github.com/hepheir/obsidian-embed-code/compare/1.0.0...1.1.0) (2026-11-27)
 
 ### Features
