@@ -3,6 +3,7 @@ import type { EditorView } from "@codemirror/view";
 import { Embed, processReadingEmbeds } from "./embed";
 import { createEditorExtension, refreshEmbedsEffect } from "./editor";
 import { registerExtraction } from "./extract-ui";
+import { registerReferences } from "./reference-panel";
 import { CodeSource } from "./source";
 import {
     EmbedSettings,
@@ -24,6 +25,7 @@ export default class CodeEmbed extends Plugin {
         this.addSettingTab(new EmbedSettings(this));
         await this.saveData(this.settings);
         registerExtraction(this);
+        registerReferences(this);
         this.registerMarkdownPostProcessor((container, context) =>
             processReadingEmbeds(this, container, context),
         );

@@ -34,5 +34,8 @@
     "author": "김동주 <hepheir@gmail.com>",
     "engines": {
         "node": ">=24.15.0"
+    },
+    "dependencies": {
+        "yaml": "^2.9.1"
     }
 }

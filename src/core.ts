@@ -105,3 +105,15 @@ export function resolveVaultPath(path: string, notePath: string): string {
     }
     return pathSegments.join("/");
 }
+
+// 자동 링크 갱신이 생성한 Vault 경로·축약 파일명도 기존 상대 경로와 함께 처리합니다.
+export function resolveSourcePath(
+    path: string,
+    notePath: string,
+    exists: (path: string) => boolean,
+    resolveLink: (path: string, notePath: string) => string | undefined,
+): string {
+    const relative = resolveVaultPath(path, notePath);
+    if (/^(?:\/|\.\.?\/)/.test(path) || exists(relative)) return relative;
+    return resolveLink(path, notePath) ?? relative;
+}

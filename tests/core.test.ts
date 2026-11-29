@@ -68,3 +68,33 @@ test("concurrent identical requests share result and settled requests retry", as
     );
     assert.equal(await requests.run("error", readSource), 3);
 });
+
+test("자동 갱신된 축약 경로를 찾되 명시적 상대 경로와 기존 파일을 우선한다", async () => {
+    const { resolveSourcePath } = await import("../src/core");
+    const lookup = () => "moved/new.ts";
+    assert.equal(
+        resolveSourcePath("new.ts", "notes/n.md", () => false, lookup),
+        "moved/new.ts",
+    );
+    assert.equal(
+        resolveSourcePath("new.ts", "notes/n.md", () => true, lookup),
+        "notes/new.ts",
+    );
+    assert.equal(
+        resolveSourcePath("../new.ts", "notes/n.md", () => false, lookup),
+        "new.ts",
+    );
+    assert.equal(
+        resolveSourcePath("/missing.ts", "notes/n.md", () => false, lookup),
+        "missing.ts",
+    );
+    assert.equal(
+        resolveSourcePath(
+            "missing.ts",
+            "notes/n.md",
+            () => false,
+            () => undefined,
+        ),
+        "notes/missing.ts",
+    );
+});
