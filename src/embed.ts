@@ -158,6 +158,7 @@ export class Embed extends MarkdownRenderChild {
             const target = parseEmbedTarget(this.embedTarget);
             const sourcePath = resolveVaultPath(target.path, this.notePath);
             this.path = sourcePath;
+            container.dataset.sourcePath = sourcePath;
             const snippet = await this.plugin.sourceReader.read(
                 sourcePath,
                 target.range,
