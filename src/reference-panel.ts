@@ -242,36 +242,44 @@ class ReferencePanel extends ItemView {
         if (!(file instanceof TFile)) throw new Error();
         const ws = this.app.workspace;
         const leaf = ws.getMostRecentLeaf(ws.rootSplit) ?? ws.getLeaf("tab");
+        const previous =
+            leaf.view instanceof MarkdownView ? leaf.view : undefined;
+        // 다른 노트를 열 때도 현재 탭의 읽기/편집 모드와 라이브 프리뷰 설정을 이어갑니다.
         await leaf.openFile(file, {
             active: true,
-            state: { mode: "source", source: true },
+            state: previous
+                ? {
+                      mode: previous.getMode(),
+                      source: previous.getState().source,
+                  }
+                : undefined,
         });
-        if (!(leaf.view instanceof MarkdownView)) return;
-        const editor = leaf.view.editor;
+        const view = leaf.view;
+        if (!(view instanceof MarkdownView) || view.file?.path !== row.note)
+            return;
+        const text = view.getViewData();
         if (
             row.line === undefined ||
             (row.offset !== undefined &&
-                editor.getRange(
-                    editor.offsetToPos(row.offset),
-                    editor.offsetToPos(row.offset + row.original.length),
-                ) !== row.original) ||
+                !text.startsWith(row.original, row.offset)) ||
             (row.property !== undefined &&
-                editor.getLine(row.line)?.trim() !== row.context)
+                text.split(/\r\n|\r|\n/)[row.line]?.trim() !== row.context)
         ) {
             this.schedule();
             new Notice("참조 위치를 다시 확인해 주세요.");
             return;
         }
-        const from =
+        if (view.getMode() === "preview") {
+            leaf.setEphemeralState({ line: row.line });
+            return;
+        }
+        const editor = view.editor;
+        const position =
             row.offset === undefined
                 ? { line: row.line, ch: 0 }
                 : editor.offsetToPos(row.offset);
-        const to =
-            row.offset === undefined
-                ? { line: row.line, ch: editor.getLine(row.line).length }
-                : editor.offsetToPos(row.offset + row.original.length);
-        editor.setSelection(from, to);
-        editor.scrollIntoView({ from, to }, true);
+        editor.setCursor(position);
+        editor.scrollIntoView({ from: position, to: position }, true);
         editor.focus();
     }
 }
